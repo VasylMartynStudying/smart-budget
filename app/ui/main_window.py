@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.bll.anomaly import AnomalyDetector
+from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
@@ -16,6 +17,7 @@ from app.bll.transaction_service import TransactionService
 from app.models.category import Category
 from app.models.tag import Tag
 from app.models.transaction import Transaction, TransactionFilter
+from app.ui.budget_dialog import BudgetDialog
 from app.ui.category_manager_dialog import CategoryManagerDialog
 from app.ui.generated.ui_main_window import Ui_MainWindow
 from app.ui.tag_manager_dialog import TagManagerDialog
@@ -30,12 +32,14 @@ class MainWindow(QMainWindow):
         transaction_service: TransactionService,
         tag_service: TagService,
         detector: AnomalyDetector,
+        budget_service: BudgetService,
     ) -> None:
         super().__init__()
         self._categories = category_service
         self._transactions = transaction_service
         self._tags = tag_service
         self._detector = detector
+        self._budgets = budget_service
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -54,6 +58,7 @@ class MainWindow(QMainWindow):
 
         self.ui.categoriesAction.triggered.connect(self._open_categories)
         self.ui.tagsAction.triggered.connect(self._open_tags)
+        self.ui.budgetAction.triggered.connect(self._open_budgets)
         self.ui.primaryButton.clicked.connect(self._on_add)
         self.ui.editButton.clicked.connect(self._on_edit)
         self.ui.dangerButton.clicked.connect(self._on_delete)
@@ -176,6 +181,21 @@ class MainWindow(QMainWindow):
         )
         if dialog.exec():
             self.refresh()
+            self._warn_if_over_budget(dialog.saved)
+
+    def _warn_if_over_budget(self, transaction: Transaction | None) -> None:
+        if transaction is None:
+            return
+        status = self._budgets.check_exceeded(transaction)
+        if status is None or status.limit is None:
+            return
+        QMessageBox.warning(
+            self,
+            "Ліміт перевищено",
+            f"Витрати в категорії «{status.category.name}» за "
+            f"{transaction.created_at:%m.%Y}: {format_amount(status.spent)} грн "
+            f"при ліміті {format_amount(status.limit)} грн.",
+        )
 
     def _on_add(self) -> None:
         self._open_transaction_dialog(None)
@@ -205,3 +225,6 @@ class MainWindow(QMainWindow):
         TagManagerDialog(self._tags, self).exec()
         self._fill_tag_filter()
         self.refresh()
+
+    def _open_budgets(self) -> None:
+        BudgetDialog(self._budgets, self).exec()

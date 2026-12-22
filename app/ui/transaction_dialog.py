@@ -33,6 +33,7 @@ class TransactionDialog(QDialog):
         self._categories = categories
         self._detector = detector
         self._transaction = transaction
+        self.saved: Transaction | None = None
         self.ui = Ui_TransactionDialog()
         self.ui.setupUi(self)
 
@@ -103,9 +104,9 @@ class TransactionDialog(QDialog):
             if not self._confirm_anomaly(transaction):
                 return
             if transaction.id is None:
-                self._transactions.add_transaction(transaction)
+                self.saved = self._transactions.add_transaction(transaction)
             else:
-                self._transactions.update_transaction(transaction)
+                self.saved = self._transactions.update_transaction(transaction)
         except ValidationError as exc:
             QMessageBox.warning(self, "Помилка введення", str(exc))
             return

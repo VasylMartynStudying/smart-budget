@@ -7,9 +7,11 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
+from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
+from app.dal.budget_repository import BudgetRepository
 from app.dal.category_repository import CategoryRepository
 from app.dal.tag_repository import TagRepository
 from app.dal.transaction_repository import TransactionRepository
@@ -78,3 +80,12 @@ def food(category_service: CategoryService) -> Category:
 @pytest.fixture
 def tag_service(connection: sqlite3.Connection) -> TagService:
     return TagService(TagRepository(connection))
+
+
+@pytest.fixture
+def budget_service(connection: sqlite3.Connection) -> BudgetService:
+    return BudgetService(
+        BudgetRepository(connection),
+        CategoryRepository(connection),
+        TransactionRepository(connection),
+    )

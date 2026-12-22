@@ -3,9 +3,11 @@ import sys
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
+from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
+from app.dal.budget_repository import BudgetRepository
 from app.dal.category_repository import CategoryRepository
 from app.dal.errors import DataAccessError
 from app.dal.tag_repository import TagRepository
@@ -41,6 +43,7 @@ def main() -> None:
         TransactionService(transactions, categories, tags, detector),
         TagService(tags),
         detector,
+        BudgetService(BudgetRepository(connection), categories, transactions),
     )
     window.show()
     sys.exit(app.exec())

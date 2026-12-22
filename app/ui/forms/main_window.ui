@@ -20,6 +20,7 @@
     </property>
     <addaction name="categoriesAction"/>
     <addaction name="tagsAction"/>
+    <addaction name="budgetAction"/>
    </widget>
    <addaction name="mainMenu"/>
   </widget>
@@ -165,6 +166,11 @@
   <action name="tagsAction">
    <property name="text">
     <string>Мітки</string>
+   </property>
+  </action>
+  <action name="budgetAction">
+   <property name="text">
+    <string>Бюджет</string>
    </property>
   </action>
  </widget>
