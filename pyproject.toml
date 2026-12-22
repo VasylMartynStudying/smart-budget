@@ -20,6 +20,7 @@ pyside6 = "^6.11.2"
 line-length = 88
 target-version = "py312"
 src = ["app", "tests"]
+extend-exclude = ["app/ui/generated"]
 
 [tool.ruff.lint]
 select = [
