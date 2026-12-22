@@ -75,7 +75,7 @@ QTabBar::tab:hover:!selected {
     background-color: #d8f3dc;
 }
 
-QTableWidget {
+QTableView {
     background-color: #ffffff;
     alternate-background-color: #f4f6f5;
     border: none;

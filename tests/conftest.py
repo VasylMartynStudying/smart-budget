@@ -1,7 +1,9 @@
+import os
 import sqlite3
 from collections.abc import Generator
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from app.bll.category_service import CategoryService
 from app.bll.transaction_service import TransactionService
@@ -9,6 +11,13 @@ from app.dal.category_repository import CategoryRepository
 from app.dal.transaction_repository import TransactionRepository
 from app.db.connection import connect, init_schema
 from app.models.category import Category, CategoryType
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(scope="session")
+def qapp() -> QApplication:
+    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture
