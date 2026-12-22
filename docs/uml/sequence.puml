@@ -1,0 +1,36 @@
+@startuml
+actor "Користувач" as U
+participant TransactionDialog as D
+participant TransactionService as S
+participant AnomalyDetector as A
+participant IAnomalyStrategy as G
+participant TransactionRepository as R
+database SQLite as DB
+
+U -> D : «Зберегти»
+D -> S : validate(transaction)
+alt некоректні дані
+  S --> D : ValidationError
+  D --> U : повідомлення про помилку
+else дані коректні
+  D -> A : check(transaction)
+  opt статистики немає в кеші
+    A -> R : find(категорія, 90 днів)
+    R -> DB : SELECT
+  end
+  A -> G : check(amount, stats, values)
+  G --> A : Anomaly або None
+  A --> D : результат
+  opt аномалія
+    D --> U : підсвічене поле та підтвердження
+    U --> D : Так / Ні
+  end
+  opt сума звичайна або підтверджена
+    D -> S : add_transaction(transaction)
+    S -> R : add(transaction)
+    R -> DB : INSERT
+    S -> A : on_added(transaction)
+    D --> U : діалог закрито
+  end
+end
+@enduml

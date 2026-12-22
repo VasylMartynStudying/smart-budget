@@ -1,5 +1,6 @@
 import sys
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
@@ -50,6 +51,8 @@ def main() -> None:
         ReportService(transaction_service, categories, tag_service),
     )
     window.show()
+    if "--smoke-test" in sys.argv:  # перевірка зібраного файлу: запуск і вихід
+        QTimer.singleShot(0, app.quit)
     sys.exit(app.exec())
 
 
