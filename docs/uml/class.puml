@@ -1,0 +1,73 @@
+@startuml
+package models {
+  class Category {
+    id
+    name
+    type : CategoryType
+  }
+  class Transaction {
+    id
+    category_id
+    amount : int (копійки)
+    created_at : date
+    description
+    tag_ids
+  }
+}
+package dal {
+  class TransactionRepository {
+    get_by_id()
+    find()
+    totals()
+    add()
+    update()
+    delete()
+  }
+  class CategoryRepository
+}
+package bll {
+  class TransactionService {
+    validate()
+    add_transaction()
+    update_transaction()
+    delete_transaction()
+    get_balance()
+  }
+  class CategoryService
+  class AnomalyDetector {
+    check()
+    on_added()
+    on_removed()
+  }
+  class RunningStats {
+    add()
+    remove()
+    std
+  }
+  interface IAnomalyStrategy {
+    check()
+  }
+  class ZScoreStrategy
+  class IQRStrategy
+}
+package ui {
+  class MainWindow
+  class TransactionDialog
+}
+Transaction "*" --> "1" Category
+TransactionService --> TransactionRepository
+TransactionService --> CategoryRepository
+TransactionService ..> AnomalyDetector : сповіщає про зміни
+CategoryService --> CategoryRepository
+AnomalyDetector --> TransactionRepository
+AnomalyDetector --> CategoryRepository
+AnomalyDetector --> IAnomalyStrategy
+AnomalyDetector *-- RunningStats
+IAnomalyStrategy <|.. ZScoreStrategy
+IAnomalyStrategy <|.. IQRStrategy
+MainWindow --> TransactionService
+MainWindow ..> TransactionDialog
+TransactionDialog --> TransactionService
+TransactionDialog --> CategoryService
+TransactionDialog --> AnomalyDetector
+@enduml

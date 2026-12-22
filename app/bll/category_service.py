@@ -1,7 +1,10 @@
-import sqlite3
-
-from app.bll.exceptions import CategoryValidationError, DuplicateCategoryError
+from app.bll.exceptions import (
+    CategoryInUseError,
+    CategoryValidationError,
+    DuplicateCategoryError,
+)
 from app.dal.category_repository import CategoryRepository
+from app.dal.errors import IntegrityViolationError
 from app.models.category import Category, CategoryType
 
 
@@ -25,7 +28,7 @@ class CategoryService:
             return self._repository.add(
                 Category(id=None, name=name, type=category.type)
             )
-        except sqlite3.IntegrityError as exc:
+        except IntegrityViolationError as exc:
             raise DuplicateCategoryError(name) from exc
 
     def update_category(self, category: Category) -> Category:
@@ -34,14 +37,23 @@ class CategoryService:
 
         name = self._validate_name(category.name)
         self._ensure_unique(name, exclude_id=category.id)
+        current = self._repository.get_by_id(category.id)
+        if current is None:
+            raise CategoryValidationError("Категорію не знайдено")
+        if current.type != category.type and self._repository.is_used(category.id):
+            raise CategoryInUseError("Не можна змінити тип категорії з операціями")
         try:
             return self._repository.update(
                 Category(id=category.id, name=name, type=category.type)
             )
-        except sqlite3.IntegrityError as exc:
+        except IntegrityViolationError as exc:
             raise DuplicateCategoryError(name) from exc
 
     def delete_category(self, id: int) -> None:
+        if self._repository.is_used(id):
+            raise CategoryInUseError(
+                "Категорію не можна видалити: вона використовується в операціях"
+            )
         self._repository.delete(id)
 
     def _ensure_unique(self, name: str, exclude_id: int | None = None) -> None:

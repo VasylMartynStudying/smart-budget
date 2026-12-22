@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>960</width>
+    <height>640</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Smart Budget</string>
+  </property>
+  <widget class="QMenuBar" name="menubar">
+   <widget class="QMenu" name="mainMenu">
+    <property name="title">
+     <string>Меню</string>
+    </property>
+    <addaction name="categoriesAction"/>
+    <addaction name="tagsAction"/>
+    <addaction name="budgetAction"/>
+    <addaction name="reportAction"/>
+    <addaction name="exportAction"/>
+   </widget>
+   <addaction name="mainMenu"/>
+  </widget>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <item>
+     <widget class="QLabel" name="pageTitle">
+      <property name="text">
+       <string>Smart Budget</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="filtersLayout">
+      <item>
+       <widget class="QCheckBox" name="dateFromCheck">
+        <property name="text">
+         <string>З</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="dateFromEdit">
+        <property name="calendarPopup">
+         <bool>true</bool>
+        </property>
+        <property name="displayFormat">
+         <string>dd.MM.yyyy</string>
+        </property>
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="dateToCheck">
+        <property name="text">
+         <string>по</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="dateToEdit">
+        <property name="calendarPopup">
+         <bool>true</bool>
+        </property>
+        <property name="displayFormat">
+         <string>dd.MM.yyyy</string>
+        </property>
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="amountMinEdit">
+        <property name="placeholderText">
+         <string>Сума від</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="amountMaxEdit">
+        <property name="placeholderText">
+         <string>Сума до</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="categoryCombo"/>
+      </item>
+      <item>
+       <widget class="QComboBox" name="tagCombo"/>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="searchLayout">
+      <item>
+       <widget class="QLineEdit" name="searchEdit">
+        <property name="placeholderText">
+         <string>Пошук в описі</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="resetButton">
+        <property name="text">
+         <string>Скинути фільтри</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTableView" name="transactionsView"/>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="buttonsLayout">
+      <item>
+       <widget class="QPushButton" name="primaryButton">
+        <property name="text">
+         <string>Додати</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="editButton">
+        <property name="text">
+         <string>Редагувати</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="dangerButton">
+        <property name="text">
+         <string>Видалити</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="buttonsLayout_spacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="balanceLabel"/>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+  <action name="categoriesAction">
+   <property name="text">
+    <string>Категорії</string>
+   </property>
+  </action>
+  <action name="tagsAction">
+   <property name="text">
+    <string>Мітки</string>
+   </property>
+  </action>
+  <action name="budgetAction">
+   <property name="text">
+    <string>Бюджет</string>
+   </property>
+  </action>
+  <action name="reportAction">
+   <property name="text">
+    <string>Діаграма витрат</string>
+   </property>
+  </action>
+  <action name="exportAction">
+   <property name="text">
+    <string>Експорт у CSV…</string>
+   </property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
