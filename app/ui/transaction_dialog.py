@@ -3,6 +3,7 @@ from datetime import date
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtWidgets import QDialog, QListWidgetItem, QMessageBox, QWidget
 
+from app.bll.anomaly import AnomalyDetector
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
@@ -11,6 +12,8 @@ from app.bll.transaction_service import TransactionService
 from app.models.category import CategoryType
 from app.models.transaction import Transaction
 from app.ui.generated.ui_transaction_dialog import Ui_TransactionDialog
+
+HIGHLIGHT = "border: 2px solid #e09f3e; background-color: #fff3d6;"
 
 
 class TransactionDialog(QDialog):
@@ -21,12 +24,14 @@ class TransactionDialog(QDialog):
         transactions: TransactionService,
         categories: CategoryService,
         tags: TagService,
+        detector: AnomalyDetector,
         transaction: Transaction | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self._transactions = transactions
         self._categories = categories
+        self._detector = detector
         self._transaction = transaction
         self.ui = Ui_TransactionDialog()
         self.ui.setupUi(self)
@@ -95,6 +100,8 @@ class TransactionDialog(QDialog):
     def _on_save(self) -> None:
         try:
             transaction = self._transactions.validate(self._read_form())
+            if not self._confirm_anomaly(transaction):
+                return
             if transaction.id is None:
                 self._transactions.add_transaction(transaction)
             else:
@@ -103,3 +110,28 @@ class TransactionDialog(QDialog):
             QMessageBox.warning(self, "Помилка введення", str(exc))
             return
         self.accept()
+
+    def _confirm_anomaly(self, transaction: Transaction) -> bool:
+        """True, якщо сума звичайна або користувач підтвердив її."""
+        old = self._transaction
+        if old is not None and (old.amount, old.category_id, old.created_at) == (
+            transaction.amount,
+            transaction.category_id,
+            transaction.created_at,
+        ):
+            return True
+        anomaly = self._detector.check(transaction)
+        self.ui.amountEdit.setStyleSheet(HIGHLIGHT if anomaly else "")
+        if anomaly is None:
+            return True
+        comparison = "перевищує ваші" if anomaly.is_higher else "менша за ваші"
+        answer = QMessageBox.question(
+            self,
+            "Незвична сума",
+            f"Сума суттєво {comparison} звичайні витрати в цій категорії "
+            f"(~{format_amount(round(anomaly.typical))} грн). "
+            "Ви впевнені, що вказали суму правильно?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes

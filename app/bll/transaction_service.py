@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import date
+from typing import Protocol
 
 from app.bll.exceptions import ValidationError
 from app.bll.money import MAX_AMOUNT
@@ -9,16 +10,24 @@ from app.dal.transaction_repository import TransactionRepository
 from app.models.transaction import Balance, Transaction, TransactionFilter
 
 
+class TransactionObserver(Protocol):
+    def on_added(self, transaction: Transaction) -> None: ...
+
+    def on_removed(self, transaction: Transaction) -> None: ...
+
+
 class TransactionService:
     def __init__(
         self,
         transactions: TransactionRepository,
         categories: CategoryRepository,
         tags: TagRepository,
+        observer: TransactionObserver | None = None,
     ) -> None:
         self._transactions = transactions
         self._categories = categories
         self._tags = tags
+        self._observer = observer
 
     def get_by_id(self, id: int) -> Transaction | None:
         return self._transactions.get_by_id(id)
@@ -32,15 +41,26 @@ class TransactionService:
         return self._transactions.totals(criteria)
 
     def add_transaction(self, transaction: Transaction) -> Transaction:
-        return self._transactions.add(self.validate(transaction))
+        created = self._transactions.add(self.validate(transaction))
+        if self._observer:
+            self._observer.on_added(created)
+        return created
 
     def update_transaction(self, transaction: Transaction) -> Transaction:
-        if transaction.id is None or self.get_by_id(transaction.id) is None:
+        previous = None if transaction.id is None else self.get_by_id(transaction.id)
+        if previous is None:
             raise ValidationError("Операцію не знайдено")
-        return self._transactions.update(self.validate(transaction))
+        updated = self._transactions.update(self.validate(transaction))
+        if self._observer:
+            self._observer.on_removed(previous)
+            self._observer.on_added(updated)
+        return updated
 
     def delete_transaction(self, id: int) -> None:
+        previous = self.get_by_id(id)
         self._transactions.delete(id)
+        if self._observer and previous:
+            self._observer.on_removed(previous)
 
     def validate(self, transaction: Transaction) -> Transaction:
         """Повертає очищену копію або кидає ValidationError."""

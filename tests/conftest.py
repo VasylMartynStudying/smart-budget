@@ -1,10 +1,12 @@
 import os
 import sqlite3
 from collections.abc import Generator
+from datetime import date
 
 import pytest
 from PySide6.QtWidgets import QApplication
 
+from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
 from app.bll.category_service import CategoryService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
@@ -15,6 +17,8 @@ from app.db.connection import connect, init_schema
 from app.models.category import Category, CategoryType
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+TODAY = date(2026, 12, 22)
 
 
 @pytest.fixture(scope="session")
@@ -36,11 +40,24 @@ def category_service(connection: sqlite3.Connection) -> CategoryService:
 
 
 @pytest.fixture
-def transaction_service(connection: sqlite3.Connection) -> TransactionService:
+def detector(connection: sqlite3.Connection) -> AnomalyDetector:
+    return AnomalyDetector(
+        TransactionRepository(connection),
+        CategoryRepository(connection),
+        ZScoreStrategy(),
+        today=lambda: TODAY,
+    )
+
+
+@pytest.fixture
+def transaction_service(
+    connection: sqlite3.Connection, detector: AnomalyDetector
+) -> TransactionService:
     return TransactionService(
         TransactionRepository(connection),
         CategoryRepository(connection),
         TagRepository(connection),
+        detector,
     )
 
 

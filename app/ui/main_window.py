@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
+from app.bll.anomaly import AnomalyDetector
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
@@ -28,11 +29,13 @@ class MainWindow(QMainWindow):
         category_service: CategoryService,
         transaction_service: TransactionService,
         tag_service: TagService,
+        detector: AnomalyDetector,
     ) -> None:
         super().__init__()
         self._categories = category_service
         self._transactions = transaction_service
         self._tags = tag_service
+        self._detector = detector
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -164,7 +167,12 @@ class MainWindow(QMainWindow):
 
     def _open_transaction_dialog(self, transaction: Transaction | None) -> None:
         dialog = TransactionDialog(
-            self._transactions, self._categories, self._tags, transaction, self
+            self._transactions,
+            self._categories,
+            self._tags,
+            self._detector,
+            transaction,
+            self,
         )
         if dialog.exec():
             self.refresh()
