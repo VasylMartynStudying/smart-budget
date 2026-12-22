@@ -20,6 +20,7 @@ pyside6 = "^6.11.2"
 line-length = 88
 target-version = "py312"
 src = ["app", "tests"]
+extend-exclude = ["app/ui/generated"]
 
 [tool.ruff.lint]
 select = [
@@ -49,5 +50,6 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
     "ruff (>=0.16.6,<0.17.0)",
-    "pytest (>=9.1.1,<10.0.0)"
+    "pytest (>=9.1.1,<10.0.0)",
+    "pyinstaller (>=6,<7)"
 ]

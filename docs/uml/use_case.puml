@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+actor "Користувач" as U
+rectangle SmartBudget {
+  usecase "Керувати операціями" as UC1
+  usecase "Керувати категоріями та мітками" as UC2
+  usecase "Шукати та фільтрувати" as UC3
+  usecase "Задавати місячні ліміти" as UC4
+  usecase "Переглядати діаграму витрат" as UC5
+  usecase "Експортувати в CSV" as UC6
+  usecase "Перевірити суму на аномалію" as UC7
+  usecase "Підтвердити незвичну суму" as UC8
+}
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+UC1 ..> UC7 : <<include>>
+UC8 ..> UC7 : <<extend>>
+U --> UC8
+@enduml
