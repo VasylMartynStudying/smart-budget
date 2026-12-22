@@ -21,6 +21,8 @@
     <addaction name="categoriesAction"/>
     <addaction name="tagsAction"/>
     <addaction name="budgetAction"/>
+    <addaction name="reportAction"/>
+    <addaction name="exportAction"/>
    </widget>
    <addaction name="mainMenu"/>
   </widget>
@@ -171,6 +173,16 @@
   <action name="budgetAction">
    <property name="text">
     <string>Бюджет</string>
+   </property>
+  </action>
+  <action name="reportAction">
+   <property name="text">
+    <string>Діаграма витрат</string>
+   </property>
+  </action>
+  <action name="exportAction">
+   <property name="text">
+    <string>Експорт у CSV…</string>
    </property>
   </action>
  </widget>

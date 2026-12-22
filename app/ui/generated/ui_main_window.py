@@ -33,6 +33,10 @@ class Ui_MainWindow(object):
         self.tagsAction.setObjectName(u"tagsAction")
         self.budgetAction = QAction(MainWindow)
         self.budgetAction.setObjectName(u"budgetAction")
+        self.reportAction = QAction(MainWindow)
+        self.reportAction.setObjectName(u"reportAction")
+        self.exportAction = QAction(MainWindow)
+        self.exportAction.setObjectName(u"exportAction")
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
         self.mainMenu = QMenu(self.menubar)
@@ -152,6 +156,8 @@ class Ui_MainWindow(object):
         self.mainMenu.addAction(self.categoriesAction)
         self.mainMenu.addAction(self.tagsAction)
         self.mainMenu.addAction(self.budgetAction)
+        self.mainMenu.addAction(self.reportAction)
+        self.mainMenu.addAction(self.exportAction)
 
         self.retranslateUi(MainWindow)
 
@@ -163,6 +169,8 @@ class Ui_MainWindow(object):
         self.categoriesAction.setText(QCoreApplication.translate("MainWindow", u"\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0456\u0457", None))
         self.tagsAction.setText(QCoreApplication.translate("MainWindow", u"\u041c\u0456\u0442\u043a\u0438", None))
         self.budgetAction.setText(QCoreApplication.translate("MainWindow", u"\u0411\u044e\u0434\u0436\u0435\u0442", None))
+        self.reportAction.setText(QCoreApplication.translate("MainWindow", u"\u0414\u0456\u0430\u0433\u0440\u0430\u043c\u0430 \u0432\u0438\u0442\u0440\u0430\u0442", None))
+        self.exportAction.setText(QCoreApplication.translate("MainWindow", u"\u0415\u043a\u0441\u043f\u043e\u0440\u0442 \u0443 CSV\u2026", None))
         self.mainMenu.setTitle(QCoreApplication.translate("MainWindow", u"\u041c\u0435\u043d\u044e", None))
         self.pageTitle.setText(QCoreApplication.translate("MainWindow", u"Smart Budget", None))
         self.dateFromCheck.setText(QCoreApplication.translate("MainWindow", u"\u0417", None))

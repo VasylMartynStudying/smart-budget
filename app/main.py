@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
+from app.bll.report_service import ReportService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.dal.budget_repository import BudgetRepository
@@ -38,12 +39,15 @@ def main() -> None:
     transactions = TransactionRepository(connection)
     # Алгоритм змінюється тут: ZScoreStrategy() або IQRStrategy()
     detector = AnomalyDetector(transactions, categories, ZScoreStrategy())
+    tag_service = TagService(tags)
+    transaction_service = TransactionService(transactions, categories, tags, detector)
     window = MainWindow(
         CategoryService(categories),
-        TransactionService(transactions, categories, tags, detector),
-        TagService(tags),
+        transaction_service,
+        tag_service,
         detector,
         BudgetService(BudgetRepository(connection), categories, transactions),
+        ReportService(transaction_service, categories, tag_service),
     )
     window.show()
     sys.exit(app.exec())

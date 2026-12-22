@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication
 from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
+from app.bll.report_service import ReportService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.dal.budget_repository import BudgetRepository
@@ -88,4 +89,15 @@ def budget_service(connection: sqlite3.Connection) -> BudgetService:
         BudgetRepository(connection),
         CategoryRepository(connection),
         TransactionRepository(connection),
+    )
+
+
+@pytest.fixture
+def report_service(
+    connection: sqlite3.Connection,
+    transaction_service: TransactionService,
+    tag_service: TagService,
+) -> ReportService:
+    return ReportService(
+        transaction_service, CategoryRepository(connection), tag_service
     )

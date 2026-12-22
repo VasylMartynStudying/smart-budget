@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from app.bll.anomaly import AnomalyDetector
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
+from app.bll.report_service import ReportService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.models.category import Category
@@ -22,6 +23,7 @@ def test_dialog_saves_and_main_window_shows(
     tag_service: TagService,
     detector: AnomalyDetector,
     budget_service: BudgetService,
+    report_service: ReportService,
     food: Category,
 ) -> None:
     dialog = TransactionDialog(
@@ -31,7 +33,12 @@ def test_dialog_saves_and_main_window_shows(
     dialog.ui.primaryButton.click()
 
     window = MainWindow(
-        category_service, transaction_service, tag_service, detector, budget_service
+        category_service,
+        transaction_service,
+        tag_service,
+        detector,
+        budget_service,
+        report_service,
     )
 
     assert window._model.rowCount() == 1

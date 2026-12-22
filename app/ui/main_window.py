@@ -2,6 +2,7 @@ from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
+    QFileDialog,
     QHeaderView,
     QMainWindow,
     QMessageBox,
@@ -12,6 +13,7 @@ from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
+from app.bll.report_service import ReportService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.models.category import Category
@@ -20,6 +22,7 @@ from app.models.transaction import Transaction, TransactionFilter
 from app.ui.budget_dialog import BudgetDialog
 from app.ui.category_manager_dialog import CategoryManagerDialog
 from app.ui.generated.ui_main_window import Ui_MainWindow
+from app.ui.report_dialog import ReportDialog
 from app.ui.tag_manager_dialog import TagManagerDialog
 from app.ui.transaction_dialog import TransactionDialog
 from app.ui.transaction_table_model import TransactionTableModel
@@ -33,6 +36,7 @@ class MainWindow(QMainWindow):
         tag_service: TagService,
         detector: AnomalyDetector,
         budget_service: BudgetService,
+        report_service: ReportService,
     ) -> None:
         super().__init__()
         self._categories = category_service
@@ -40,6 +44,7 @@ class MainWindow(QMainWindow):
         self._tags = tag_service
         self._detector = detector
         self._budgets = budget_service
+        self._reports = report_service
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -59,6 +64,8 @@ class MainWindow(QMainWindow):
         self.ui.categoriesAction.triggered.connect(self._open_categories)
         self.ui.tagsAction.triggered.connect(self._open_tags)
         self.ui.budgetAction.triggered.connect(self._open_budgets)
+        self.ui.reportAction.triggered.connect(self._open_report)
+        self.ui.exportAction.triggered.connect(self._export_csv)
         self.ui.primaryButton.clicked.connect(self._on_add)
         self.ui.editButton.clicked.connect(self._on_edit)
         self.ui.dangerButton.clicked.connect(self._on_delete)
@@ -228,3 +235,24 @@ class MainWindow(QMainWindow):
 
     def _open_budgets(self) -> None:
         BudgetDialog(self._budgets, self).exec()
+
+    def _open_report(self) -> None:
+        ReportDialog(self._reports, self).exec()
+
+    def _export_csv(self) -> None:
+        try:
+            criteria = self._read_filter()
+        except ValidationError as exc:
+            QMessageBox.warning(self, "Помилка введення", str(exc))
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Експорт у CSV", "transactions.csv", "CSV (*.csv)"
+        )
+        if not path:
+            return
+        try:
+            count = self._reports.export_csv(path, criteria)
+        except (OSError, ValidationError) as exc:
+            QMessageBox.warning(self, "Помилка експорту", str(exc))
+            return
+        self.statusBar().showMessage(f"Експортовано операцій: {count}")
