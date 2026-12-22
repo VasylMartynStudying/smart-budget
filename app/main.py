@@ -3,9 +3,11 @@ import sys
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app.bll.category_service import CategoryService
+from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.dal.category_repository import CategoryRepository
 from app.dal.errors import DataAccessError
+from app.dal.tag_repository import TagRepository
 from app.dal.transaction_repository import TransactionRepository
 from app.db.connection import connect, default_db_path, init_schema
 from app.ui.error_handler import install_error_handler
@@ -29,9 +31,11 @@ def main() -> None:
         )
         sys.exit(1)
     categories = CategoryRepository(connection)
+    tags = TagRepository(connection)
     window = MainWindow(
         CategoryService(categories),
-        TransactionService(TransactionRepository(connection), categories),
+        TransactionService(TransactionRepository(connection), categories, tags),
+        TagService(tags),
     )
     window.show()
     sys.exit(app.exec())

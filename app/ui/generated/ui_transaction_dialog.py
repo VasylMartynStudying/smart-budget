@@ -17,14 +17,14 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QDialog,
     QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
-    QWidget)
+    QListWidget, QListWidgetItem, QPushButton, QSizePolicy,
+    QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_TransactionDialog(object):
     def setupUi(self, TransactionDialog):
         if not TransactionDialog.objectName():
             TransactionDialog.setObjectName(u"TransactionDialog")
-        TransactionDialog.resize(420, 240)
+        TransactionDialog.resize(420, 360)
         self.dialogLayout = QVBoxLayout(TransactionDialog)
         self.dialogLayout.setObjectName(u"dialogLayout")
         self.fields = QFormLayout()
@@ -81,6 +81,16 @@ class Ui_TransactionDialog(object):
 
         self.fields.setWidget(4, QFormLayout.ItemRole.FieldRole, self.descriptionEdit)
 
+        self.fields_label5 = QLabel(TransactionDialog)
+        self.fields_label5.setObjectName(u"fields_label5")
+
+        self.fields.setWidget(5, QFormLayout.ItemRole.LabelRole, self.fields_label5)
+
+        self.tagList = QListWidget(TransactionDialog)
+        self.tagList.setObjectName(u"tagList")
+
+        self.fields.setWidget(5, QFormLayout.ItemRole.FieldRole, self.tagList)
+
 
         self.dialogLayout.addLayout(self.fields)
 
@@ -122,6 +132,7 @@ class Ui_TransactionDialog(object):
         self.fields_label3.setText(QCoreApplication.translate("TransactionDialog", u"\u0414\u0430\u0442\u0430:", None))
         self.dateEdit.setDisplayFormat(QCoreApplication.translate("TransactionDialog", u"dd.MM.yyyy", None))
         self.fields_label4.setText(QCoreApplication.translate("TransactionDialog", u"\u041e\u043f\u0438\u0441:", None))
+        self.fields_label5.setText(QCoreApplication.translate("TransactionDialog", u"\u041c\u0456\u0442\u043a\u0438:", None))
         self.primaryButton.setText(QCoreApplication.translate("TransactionDialog", u"\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438", None))
         self.cancelButton.setText(QCoreApplication.translate("TransactionDialog", u"\u0421\u043a\u0430\u0441\u0443\u0432\u0430\u0442\u0438", None))
     # retranslateUi

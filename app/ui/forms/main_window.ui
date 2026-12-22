@@ -19,6 +19,7 @@
      <string>Меню</string>
     </property>
     <addaction name="categoriesAction"/>
+    <addaction name="tagsAction"/>
    </widget>
    <addaction name="mainMenu"/>
   </widget>
@@ -90,6 +91,9 @@
       <item>
        <widget class="QComboBox" name="categoryCombo"/>
       </item>
+      <item>
+       <widget class="QComboBox" name="tagCombo"/>
+      </item>
      </layout>
     </item>
     <item>
@@ -156,6 +160,11 @@
   <action name="categoriesAction">
    <property name="text">
     <string>Категорії</string>
+   </property>
+  </action>
+  <action name="tagsAction">
+   <property name="text">
+    <string>Мітки</string>
    </property>
   </action>
  </widget>

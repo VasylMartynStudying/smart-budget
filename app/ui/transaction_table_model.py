@@ -3,9 +3,10 @@ from PySide6.QtGui import QColor
 
 from app.bll.money import format_amount
 from app.models.category import Category, CategoryType
+from app.models.tag import Tag
 from app.models.transaction import Transaction
 
-HEADERS = ("Дата", "Тип", "Категорія", "Сума, грн", "Опис")
+HEADERS = ("Дата", "Тип", "Категорія", "Сума, грн", "Мітки", "Опис")
 AMOUNT_COLUMN = 3
 
 
@@ -14,13 +15,18 @@ class TransactionTableModel(QAbstractTableModel):
         super().__init__(parent)
         self._transactions: list[Transaction] = []
         self._categories: dict[int, Category] = {}
+        self._tags: dict[int, str] = {}
 
     def set_data(
-        self, transactions: list[Transaction], categories: list[Category]
+        self,
+        transactions: list[Transaction],
+        categories: list[Category],
+        tags: list[Tag],
     ) -> None:
         self.beginResetModel()
         self._transactions = transactions
         self._categories = {c.id: c for c in categories if c.id is not None}
+        self._tags = {t.id: t.name for t in tags if t.id is not None}
         self.endResetModel()
 
     def transaction_at(self, row: int) -> Transaction:
@@ -58,6 +64,7 @@ class TransactionTableModel(QAbstractTableModel):
                 "Дохід" if is_income else "Витрата",
                 category.name,
                 format_amount(transaction.amount),
+                ", ".join(self._tags[i] for i in transaction.tag_ids),
                 transaction.description,
             )[index.column()]
         if index.column() == AMOUNT_COLUMN:

@@ -4,6 +4,7 @@ from datetime import date
 from app.bll.exceptions import ValidationError
 from app.bll.money import MAX_AMOUNT
 from app.dal.category_repository import CategoryRepository
+from app.dal.tag_repository import TagRepository
 from app.dal.transaction_repository import TransactionRepository
 from app.models.transaction import Balance, Transaction, TransactionFilter
 
@@ -13,9 +14,11 @@ class TransactionService:
         self,
         transactions: TransactionRepository,
         categories: CategoryRepository,
+        tags: TagRepository,
     ) -> None:
         self._transactions = transactions
         self._categories = categories
+        self._tags = tags
 
     def get_by_id(self, id: int) -> Transaction | None:
         return self._transactions.get_by_id(id)
@@ -50,7 +53,14 @@ class TransactionService:
             raise ValidationError("Вкажіть дату операції")
         if self._categories.get_by_id(transaction.category_id) is None:
             raise ValidationError("Вибрана категорія не існує")
-        return replace(transaction, description=transaction.description.strip())
+        tag_ids = tuple(sorted(set(transaction.tag_ids)))
+        if not set(tag_ids) <= {tag.id for tag in self._tags.get_all()}:
+            raise ValidationError("Вибрана мітка не існує")
+        return replace(
+            transaction,
+            description=transaction.description.strip(),
+            tag_ids=tag_ids,
+        )
 
     @staticmethod
     def _validate_filter(criteria: TransactionFilter | None) -> None:

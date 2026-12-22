@@ -1,6 +1,7 @@
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QHeaderView,
     QMainWindow,
     QMessageBox,
@@ -9,10 +10,14 @@ from PySide6.QtWidgets import (
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
+from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
+from app.models.category import Category
+from app.models.tag import Tag
 from app.models.transaction import Transaction, TransactionFilter
 from app.ui.category_manager_dialog import CategoryManagerDialog
 from app.ui.generated.ui_main_window import Ui_MainWindow
+from app.ui.tag_manager_dialog import TagManagerDialog
 from app.ui.transaction_dialog import TransactionDialog
 from app.ui.transaction_table_model import TransactionTableModel
 
@@ -22,10 +27,12 @@ class MainWindow(QMainWindow):
         self,
         category_service: CategoryService,
         transaction_service: TransactionService,
+        tag_service: TagService,
     ) -> None:
         super().__init__()
         self._categories = category_service
         self._transactions = transaction_service
+        self._tags = tag_service
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -43,6 +50,7 @@ class MainWindow(QMainWindow):
         header.setResizeContentsPrecision(100)
 
         self.ui.categoriesAction.triggered.connect(self._open_categories)
+        self.ui.tagsAction.triggered.connect(self._open_tags)
         self.ui.primaryButton.clicked.connect(self._on_add)
         self.ui.editButton.clicked.connect(self._on_edit)
         self.ui.dangerButton.clicked.connect(self._on_delete)
@@ -52,6 +60,7 @@ class MainWindow(QMainWindow):
 
         self._connect_filters()
         self._fill_category_filter()
+        self._fill_tag_filter()
         self._reset_filters()
 
     def _connect_filters(self) -> None:
@@ -72,15 +81,26 @@ class MainWindow(QMainWindow):
         ):
             line.textChanged.connect(self.refresh)
         self.ui.categoryCombo.currentIndexChanged.connect(self.refresh)
+        self.ui.tagCombo.currentIndexChanged.connect(self.refresh)
 
     def _fill_category_filter(self) -> None:
-        combo = self.ui.categoryCombo
+        self._fill_combo(
+            self.ui.categoryCombo, "Усі категорії", self._categories.get_all()
+        )
+
+    def _fill_tag_filter(self) -> None:
+        self._fill_combo(self.ui.tagCombo, "Усі мітки", self._tags.get_all())
+
+    @staticmethod
+    def _fill_combo(
+        combo: QComboBox, all_text: str, items: list[Category] | list[Tag]
+    ) -> None:
         selected = combo.currentData()
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("Усі категорії", None)
-        for category in self._categories.get_all():
-            combo.addItem(category.name, category.id)
+        combo.addItem(all_text, None)
+        for entry in items:
+            combo.addItem(entry.name, entry.id)
         combo.setCurrentIndex(max(combo.findData(selected), 0))
         combo.blockSignals(False)
 
@@ -100,6 +120,7 @@ class MainWindow(QMainWindow):
             amount_max=optional_amount(ui.amountMaxEdit.text()),
             category_id=ui.categoryCombo.currentData(),
             text=ui.searchEdit.text(),
+            tag_id=ui.tagCombo.currentData(),
         )
 
     def refresh(self) -> None:
@@ -112,7 +133,9 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(str(exc))
             return
         self.statusBar().showMessage(f"Операцій: {len(transactions)}")
-        self._model.set_data(transactions, self._categories.get_all())
+        self._model.set_data(
+            transactions, self._categories.get_all(), self._tags.get_all()
+        )
         self.ui.balanceLabel.setText(
             f"Доходи: {format_amount(balance.income)}   "
             f"Витрати: {format_amount(balance.expense)}   "
@@ -127,6 +150,7 @@ class MainWindow(QMainWindow):
         self.ui.amountMaxEdit.clear()
         self.ui.searchEdit.clear()
         self.ui.categoryCombo.setCurrentIndex(0)
+        self.ui.tagCombo.setCurrentIndex(0)
         self.refresh()
 
     def _selected(self) -> Transaction | None:
@@ -140,7 +164,7 @@ class MainWindow(QMainWindow):
 
     def _open_transaction_dialog(self, transaction: Transaction | None) -> None:
         dialog = TransactionDialog(
-            self._transactions, self._categories, transaction, self
+            self._transactions, self._categories, self._tags, transaction, self
         )
         if dialog.exec():
             self.refresh()
@@ -167,4 +191,9 @@ class MainWindow(QMainWindow):
     def _open_categories(self) -> None:
         CategoryManagerDialog(self._categories, self).exec()
         self._fill_category_filter()
+        self.refresh()
+
+    def _open_tags(self) -> None:
+        TagManagerDialog(self._tags, self).exec()
+        self._fill_tag_filter()
         self.refresh()

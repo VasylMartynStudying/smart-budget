@@ -4,6 +4,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app.bll.category_service import CategoryService
+from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.models.category import Category
 from app.models.transaction import Transaction
@@ -16,13 +17,14 @@ def test_dialog_saves_and_main_window_shows(
     qapp: QApplication,
     category_service: CategoryService,
     transaction_service: TransactionService,
+    tag_service: TagService,
     food: Category,
 ) -> None:
-    dialog = TransactionDialog(transaction_service, category_service)
+    dialog = TransactionDialog(transaction_service, category_service, tag_service)
     dialog.ui.amountEdit.setText("120,50")
     dialog.ui.primaryButton.click()
 
-    window = MainWindow(category_service, transaction_service)
+    window = MainWindow(category_service, transaction_service, tag_service)
 
     assert window._model.rowCount() == 1
     assert window._model.index(0, 3).data() == "120,50"
@@ -35,12 +37,13 @@ def test_dialog_rejects_bad_amount(
     qapp: QApplication,
     category_service: CategoryService,
     transaction_service: TransactionService,
+    tag_service: TagService,
     food: Category,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     messages: list[str] = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: messages.append(args[2]))
-    dialog = TransactionDialog(transaction_service, category_service)
+    dialog = TransactionDialog(transaction_service, category_service, tag_service)
     dialog.ui.amountEdit.setText("-5")
     dialog.ui.primaryButton.click()
 
@@ -52,13 +55,16 @@ def test_edit_dialog_loads_values(
     qapp: QApplication,
     category_service: CategoryService,
     transaction_service: TransactionService,
+    tag_service: TagService,
     salary: Category,
 ) -> None:
     assert salary.id is not None
     stored = transaction_service.add_transaction(
         Transaction(None, salary.id, 123456, date(2026, 1, 31), "аванс")
     )
-    dialog = TransactionDialog(transaction_service, category_service, stored)
+    dialog = TransactionDialog(
+        transaction_service, category_service, tag_service, stored
+    )
     dialog.ui.primaryButton.click()
 
     assert transaction_service.find() == [stored]

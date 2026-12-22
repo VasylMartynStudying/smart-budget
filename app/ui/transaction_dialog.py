@@ -1,11 +1,12 @@
 from datetime import date
 
-from PySide6.QtCore import QDate
-from PySide6.QtWidgets import QDialog, QMessageBox, QWidget
+from PySide6.QtCore import QDate, Qt
+from PySide6.QtWidgets import QDialog, QListWidgetItem, QMessageBox, QWidget
 
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
 from app.bll.money import format_amount, parse_amount
+from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.models.category import CategoryType
 from app.models.transaction import Transaction
@@ -19,6 +20,7 @@ class TransactionDialog(QDialog):
         self,
         transactions: TransactionService,
         categories: CategoryService,
+        tags: TagService,
         transaction: Transaction | None = None,
         parent: QWidget | None = None,
     ) -> None:
@@ -35,6 +37,10 @@ class TransactionDialog(QDialog):
         self.ui.primaryButton.clicked.connect(self._on_save)
         self.ui.cancelButton.clicked.connect(self.reject)
         self._fill_categories()
+        for tag in tags.get_all():
+            item = QListWidgetItem(tag.name, self.ui.tagList)
+            item.setData(Qt.ItemDataRole.UserRole, tag.id)
+            item.setCheckState(Qt.CheckState.Unchecked)
 
         if transaction is None:
             self.setWindowTitle("Нова операція")
@@ -49,6 +55,9 @@ class TransactionDialog(QDialog):
         for category in self._categories.get_all(category_type):
             self.ui.categoryCombo.addItem(category.name, category.id)
 
+    def _tag_items(self) -> list[QListWidgetItem]:
+        return [self.ui.tagList.item(i) for i in range(self.ui.tagList.count())]
+
     def _load(self, transaction: Transaction) -> None:
         category = self._categories.get_by_id(transaction.category_id)
         if category is not None:
@@ -61,6 +70,9 @@ class TransactionDialog(QDialog):
         value = transaction.created_at
         self.ui.dateEdit.setDate(QDate(value.year, value.month, value.day))
         self.ui.descriptionEdit.setText(transaction.description)
+        for item in self._tag_items():
+            if item.data(Qt.ItemDataRole.UserRole) in transaction.tag_ids:
+                item.setCheckState(Qt.CheckState.Checked)
 
     def _read_form(self) -> Transaction:
         category_id = self.ui.categoryCombo.currentData()
@@ -73,6 +85,11 @@ class TransactionDialog(QDialog):
             amount=parse_amount(self.ui.amountEdit.text()),
             created_at=value,
             description=self.ui.descriptionEdit.text(),
+            tag_ids=tuple(
+                item.data(Qt.ItemDataRole.UserRole)
+                for item in self._tag_items()
+                if item.checkState() == Qt.CheckState.Checked
+            ),
         )
 
     def _on_save(self) -> None:

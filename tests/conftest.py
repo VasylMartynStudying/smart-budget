@@ -6,8 +6,10 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from app.bll.category_service import CategoryService
+from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.dal.category_repository import CategoryRepository
+from app.dal.tag_repository import TagRepository
 from app.dal.transaction_repository import TransactionRepository
 from app.db.connection import connect, init_schema
 from app.models.category import Category, CategoryType
@@ -36,7 +38,9 @@ def category_service(connection: sqlite3.Connection) -> CategoryService:
 @pytest.fixture
 def transaction_service(connection: sqlite3.Connection) -> TransactionService:
     return TransactionService(
-        TransactionRepository(connection), CategoryRepository(connection)
+        TransactionRepository(connection),
+        CategoryRepository(connection),
+        TagRepository(connection),
     )
 
 
@@ -52,3 +56,8 @@ def food(category_service: CategoryService) -> Category:
     return category_service.add_category(
         Category(id=None, name="Продукти", type=CategoryType.EXPENSE)
     )
+
+
+@pytest.fixture
+def tag_service(connection: sqlite3.Connection) -> TagService:
+    return TagService(TagRepository(connection))
