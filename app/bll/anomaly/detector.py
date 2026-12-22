@@ -51,6 +51,10 @@ class AnomalyDetector:
         self._cache: dict[int, _Window] = {}
         self._cache_date: date | None = None
 
+    def set_strategy(self, strategy: IAnomalyStrategy) -> None:
+        """Кеш статистики лишається: він потрібен обом алгоритмам."""
+        self._strategy = strategy
+
     def check(self, transaction: Transaction) -> Anomaly | None:
         category = self._categories.get_by_id(transaction.category_id)
         if category is None or category.type is not CategoryType.EXPENSE:

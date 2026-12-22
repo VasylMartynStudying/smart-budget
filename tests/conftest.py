@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from app.bll.anomaly import AnomalyDetector, ZScoreStrategy
+from app.bll.anomaly import AnomalyDetector, StrategySelector, ZScoreStrategy
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.report_service import ReportService
@@ -14,6 +14,7 @@ from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
 from app.dal.budget_repository import BudgetRepository
 from app.dal.category_repository import CategoryRepository
+from app.dal.settings_repository import SettingsRepository
 from app.dal.tag_repository import TagRepository
 from app.dal.transaction_repository import TransactionRepository
 from app.db.connection import connect, init_schema
@@ -101,3 +102,10 @@ def report_service(
     return ReportService(
         transaction_service, CategoryRepository(connection), tag_service
     )
+
+
+@pytest.fixture
+def strategy_selector(
+    connection: sqlite3.Connection, detector: AnomalyDetector
+) -> StrategySelector:
+    return StrategySelector(detector, SettingsRepository(connection))

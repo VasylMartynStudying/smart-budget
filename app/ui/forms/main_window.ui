@@ -23,6 +23,12 @@
     <addaction name="budgetAction"/>
     <addaction name="reportAction"/>
     <addaction name="exportAction"/>
+    <addaction name="algorithmMenu"/>
+    <widget class="QMenu" name="algorithmMenu">
+     <property name="title">
+      <string>Алгоритм перевірки</string>
+     </property>
+    </widget>
    </widget>
    <addaction name="mainMenu"/>
   </widget>

@@ -1,4 +1,5 @@
 from PySide6.QtCore import QDate
+from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -8,7 +9,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
-from app.bll.anomaly import AnomalyDetector
+from app.bll.anomaly import STRATEGIES, AnomalyDetector, StrategySelector
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import ValidationError
@@ -37,6 +38,7 @@ class MainWindow(QMainWindow):
         detector: AnomalyDetector,
         budget_service: BudgetService,
         report_service: ReportService,
+        strategy_selector: StrategySelector,
     ) -> None:
         super().__init__()
         self._categories = category_service
@@ -45,6 +47,7 @@ class MainWindow(QMainWindow):
         self._detector = detector
         self._budgets = budget_service
         self._reports = report_service
+        self._strategies = strategy_selector
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -73,10 +76,25 @@ class MainWindow(QMainWindow):
         view.doubleClicked.connect(self._on_edit)
         view.selectionModel().selectionChanged.connect(self._update_buttons)
 
+        self._fill_algorithm_menu()
         self._connect_filters()
         self._fill_category_filter()
         self._fill_tag_filter()
         self._reset_filters()
+
+    def _fill_algorithm_menu(self) -> None:
+        group = QActionGroup(self)  # лише один алгоритм може бути вибраний
+        for key, (title, _) in STRATEGIES.items():
+            action = self.ui.algorithmMenu.addAction(title)
+            action.setData(key)
+            action.setCheckable(True)
+            action.setChecked(key == self._strategies.current)
+            group.addAction(action)
+        group.triggered.connect(self._on_algorithm_selected)
+
+    def _on_algorithm_selected(self, action: QAction) -> None:
+        self._strategies.select(action.data())
+        self.statusBar().showMessage(f"Алгоритм перевірки: {action.text()}")
 
     def _connect_filters(self) -> None:
         today = QDate.currentDate()

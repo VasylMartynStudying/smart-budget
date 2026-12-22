@@ -41,6 +41,8 @@ class Ui_MainWindow(object):
         self.menubar.setObjectName(u"menubar")
         self.mainMenu = QMenu(self.menubar)
         self.mainMenu.setObjectName(u"mainMenu")
+        self.algorithmMenu = QMenu(self.mainMenu)
+        self.algorithmMenu.setObjectName(u"algorithmMenu")
         MainWindow.setMenuBar(self.menubar)
         self.centralWidget = QWidget(MainWindow)
         self.centralWidget.setObjectName(u"centralWidget")
@@ -158,6 +160,7 @@ class Ui_MainWindow(object):
         self.mainMenu.addAction(self.budgetAction)
         self.mainMenu.addAction(self.reportAction)
         self.mainMenu.addAction(self.exportAction)
+        self.mainMenu.addAction(self.algorithmMenu.menuAction())
 
         self.retranslateUi(MainWindow)
 
@@ -172,6 +175,7 @@ class Ui_MainWindow(object):
         self.reportAction.setText(QCoreApplication.translate("MainWindow", u"\u0414\u0456\u0430\u0433\u0440\u0430\u043c\u0430 \u0432\u0438\u0442\u0440\u0430\u0442", None))
         self.exportAction.setText(QCoreApplication.translate("MainWindow", u"\u0415\u043a\u0441\u043f\u043e\u0440\u0442 \u0443 CSV\u2026", None))
         self.mainMenu.setTitle(QCoreApplication.translate("MainWindow", u"\u041c\u0435\u043d\u044e", None))
+        self.algorithmMenu.setTitle(QCoreApplication.translate("MainWindow", u"\u0410\u043b\u0433\u043e\u0440\u0438\u0442\u043c \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0438", None))
         self.pageTitle.setText(QCoreApplication.translate("MainWindow", u"Smart Budget", None))
         self.dateFromCheck.setText(QCoreApplication.translate("MainWindow", u"\u0417", None))
         self.dateFromEdit.setDisplayFormat(QCoreApplication.translate("MainWindow", u"dd.MM.yyyy", None))

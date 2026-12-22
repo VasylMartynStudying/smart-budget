@@ -1,4 +1,5 @@
 import random
+import sqlite3
 import statistics
 from datetime import date, timedelta
 
@@ -9,13 +10,18 @@ from app.bll.anomaly import (
     AnomalyDetector,
     IQRStrategy,
     RunningStats,
+    StrategySelector,
     ZScoreStrategy,
 )
+from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
+from app.bll.report_service import ReportService
 from app.bll.tag_service import TagService
 from app.bll.transaction_service import TransactionService
+from app.dal.settings_repository import SettingsRepository
 from app.models.category import Category
 from app.models.transaction import Transaction
+from app.ui.main_window import MainWindow
 from app.ui.transaction_dialog import TransactionDialog
 from tests.conftest import TODAY
 
@@ -166,3 +172,50 @@ def test_dialog_asks_confirmation(
     assert "~100,00 грн" in asked[0]
     assert dialog.ui.amountEdit.styleSheet()
     assert len(transaction_service.find()) == saved
+
+
+def test_switching_changes_result_and_is_remembered(
+    connection: sqlite3.Connection,
+    detector: AnomalyDetector,
+    strategy_selector: StrategySelector,
+    transaction_service: TransactionService,
+    food: Category,
+) -> None:
+    fill(transaction_service, food)
+    transaction_service.add_transaction(expense(food, 100_000))  # разова покупка
+    candidate = expense(food, 50_000)
+    assert detector.check(candidate) is None  # Z-score
+
+    strategy_selector.select("iqr")
+
+    assert detector.check(candidate) is not None
+    restored = StrategySelector(detector, SettingsRepository(connection))
+    assert restored.current == "iqr"
+
+
+def test_menu_selects_algorithm(
+    qapp: QApplication,
+    category_service: CategoryService,
+    transaction_service: TransactionService,
+    tag_service: TagService,
+    detector: AnomalyDetector,
+    budget_service: BudgetService,
+    report_service: ReportService,
+    strategy_selector: StrategySelector,
+) -> None:
+    window = MainWindow(
+        category_service,
+        transaction_service,
+        tag_service,
+        detector,
+        budget_service,
+        report_service,
+        strategy_selector,
+    )
+    zscore, iqr = window.ui.algorithmMenu.actions()
+    assert zscore.isChecked()
+
+    iqr.trigger()
+
+    assert strategy_selector.current == "iqr"
+    assert iqr.isChecked() and not zscore.isChecked()

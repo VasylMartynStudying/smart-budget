@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from app.bll.anomaly import AnomalyDetector
+from app.bll.anomaly import AnomalyDetector, StrategySelector
 from app.bll.budget_service import BudgetService
 from app.bll.category_service import CategoryService
 from app.bll.report_service import ReportService
@@ -24,6 +24,7 @@ def test_dialog_saves_and_main_window_shows(
     detector: AnomalyDetector,
     budget_service: BudgetService,
     report_service: ReportService,
+    strategy_selector: StrategySelector,
     food: Category,
 ) -> None:
     dialog = TransactionDialog(
@@ -39,6 +40,7 @@ def test_dialog_saves_and_main_window_shows(
         detector,
         budget_service,
         report_service,
+        strategy_selector,
     )
 
     assert window._model.rowCount() == 1

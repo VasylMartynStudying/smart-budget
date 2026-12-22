@@ -37,6 +37,11 @@ CREATE TABLE IF NOT EXISTS budgets (
     limit_amount INTEGER NOT NULL CHECK(limit_amount > 0)
 );
 
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_trans_cat_date
     ON transactions(category_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_trans_date ON transactions(created_at);
