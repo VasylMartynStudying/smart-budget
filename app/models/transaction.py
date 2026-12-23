@@ -11,6 +11,7 @@ class Transaction:
     amount: int
     created_at: date
     description: str = ""
+    tag_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class TransactionFilter:
     amount_max: int | None = None
     category_id: int | None = None
     text: str = ""
+    tag_id: int | None = None
 
 
 @dataclass(frozen=True)

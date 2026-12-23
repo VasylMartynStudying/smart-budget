@@ -1,11 +1,16 @@
 import sqlite3
+from dataclasses import replace
 from datetime import date
 
 from app.dal.errors import translate_db_errors
 from app.models.category import CategoryType
 from app.models.transaction import Balance, Transaction, TransactionFilter
 
-_COLUMNS = "id, category_id, amount, created_at, description"
+_COLUMNS = (
+    "id, category_id, amount, created_at, description, "
+    "(SELECT group_concat(tag_id) FROM transaction_tags "
+    "WHERE transaction_id = transactions.id) AS tag_ids"
+)
 
 
 class TransactionRepository:
@@ -54,13 +59,8 @@ class TransactionRepository:
                 "(category_id, amount, created_at, description) VALUES (?, ?, ?, ?)",
                 self._values(transaction),
             )
-        return Transaction(
-            id=cursor.lastrowid,
-            category_id=transaction.category_id,
-            amount=transaction.amount,
-            created_at=transaction.created_at,
-            description=transaction.description,
-        )
+            self._set_tags(cursor.lastrowid, transaction.tag_ids)
+        return replace(transaction, id=cursor.lastrowid)
 
     def update(self, transaction: Transaction) -> Transaction:
         if transaction.id is None:
@@ -72,11 +72,22 @@ class TransactionRepository:
                 "created_at = ?, description = ? WHERE id = ?",
                 (*self._values(transaction), transaction.id),
             )
+            self._set_tags(transaction.id, transaction.tag_ids)
         return transaction
 
     def delete(self, id: int) -> None:
         with translate_db_errors(), self._connection:
             self._connection.execute("DELETE FROM transactions WHERE id = ?", (id,))
+
+    def _set_tags(self, transaction_id: int, tag_ids: tuple[int, ...]) -> None:
+        self._connection.execute(
+            "DELETE FROM transaction_tags WHERE transaction_id = ?",
+            (transaction_id,),
+        )
+        self._connection.executemany(
+            "INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (?, ?)",
+            [(transaction_id, tag_id) for tag_id in tag_ids],
+        )
 
     @staticmethod
     def _build_where(criteria: TransactionFilter) -> tuple[str, list[object]]:
@@ -97,6 +108,11 @@ class TransactionRepository:
             add("amount <= ?", criteria.amount_max)
         if criteria.category_id is not None:
             add("category_id = ?", criteria.category_id)
+        if criteria.tag_id is not None:
+            add(
+                "id IN (SELECT transaction_id FROM transaction_tags WHERE tag_id = ?)",
+                criteria.tag_id,
+            )
         if criteria.text.strip():
             # LIKE у SQLite не ігнорує регістр кирилиці, тому casefold()
             add("instr(casefold(description), ?) > 0", criteria.text.strip().casefold())
@@ -121,4 +137,7 @@ class TransactionRepository:
             amount=row["amount"],
             created_at=date.fromisoformat(row["created_at"]),
             description=row["description"],
+            tag_ids=tuple(sorted(map(int, row["tag_ids"].split(","))))
+            if row["tag_ids"]
+            else (),
         )

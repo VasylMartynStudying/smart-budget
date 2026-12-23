@@ -2,21 +2,16 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QDialog,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
     QMessageBox,
-    QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QTabWidget,
-    QVBoxLayout,
     QWidget,
 )
 
 from app.bll.category_service import CategoryService
 from app.bll.exceptions import CategoryError
 from app.models.category import Category, CategoryType
+from app.ui.generated.ui_category_manager_dialog import Ui_CategoryManagerDialog
 
 
 class CategoryManagerDialog(QDialog):
@@ -28,52 +23,29 @@ class CategoryManagerDialog(QDialog):
         super().__init__(parent)
         self._service = service
 
-        self.setWindowTitle("Категорії")
-        self.resize(480, 420)
+        self.ui = Ui_CategoryManagerDialog()
+        self.ui.setupUi(self)
+        self._tabs = self.ui.tabs
+        self._income_table = self.ui.incomeTable
+        self._expense_table = self.ui.expenseTable
+        self._name_edit = self.ui.nameEdit
+        self._edit_button = self.ui.editButton
+        self._delete_button = self.ui.dangerButton
 
-        self._tabs = QTabWidget()
-        self._income_table = self._create_table()
-        self._expense_table = self._create_table()
-        self._tabs.addTab(self._income_table, "Доходи")
-        self._tabs.addTab(self._expense_table, "Витрати")
-
-        self._name_edit = QLineEdit()
-        self._name_edit.setPlaceholderText("Назва категорії")
+        self._setup_table(self._income_table)
+        self._setup_table(self._expense_table)
         self._name_edit.returnPressed.connect(self._on_add)
-
-        self._add_button = QPushButton("Додати")
-        self._edit_button = QPushButton("Редагувати")
-        self._delete_button = QPushButton("Видалити")
-        self._add_button.setObjectName("primaryButton")
-        self._delete_button.setObjectName("dangerButton")
-        self._edit_button.setEnabled(False)
-        self._delete_button.setEnabled(False)
-
-        self._add_button.clicked.connect(self._on_add)
+        self.ui.primaryButton.clicked.connect(self._on_add)
         self._edit_button.clicked.connect(self._on_edit)
         self._delete_button.clicked.connect(self._on_delete)
         self._tabs.currentChanged.connect(self._on_tab_changed)
         self._income_table.itemSelectionChanged.connect(self._on_selection_changed)
         self._expense_table.itemSelectionChanged.connect(self._on_selection_changed)
 
-        buttons_layout = QHBoxLayout()
-        buttons_layout.addWidget(self._add_button)
-        buttons_layout.addWidget(self._edit_button)
-        buttons_layout.addWidget(self._delete_button)
-
-        form_layout = QHBoxLayout()
-        form_layout.addWidget(QLabel("Назва:"))
-        form_layout.addWidget(self._name_edit)
-
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._tabs)
-        layout.addLayout(form_layout)
-        layout.addLayout(buttons_layout)
-
         self._reload()
 
-    def _create_table(self) -> QTableWidget:
-        table = QTableWidget(0, 1)
+    def _setup_table(self, table: QTableWidget) -> None:
+        table.setColumnCount(1)
         table.setHorizontalHeaderLabels(["Назва"])
         table.horizontalHeader().setStretchLastSection(True)
         table.verticalHeader().setVisible(False)
@@ -81,7 +53,6 @@ class CategoryManagerDialog(QDialog):
         table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         table.setAlternatingRowColors(True)
-        return table
 
     def _current_type(self) -> CategoryType:
         if self._tabs.currentIndex() == 0:
