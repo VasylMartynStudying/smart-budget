@@ -4,8 +4,11 @@ from collections.abc import Generator
 import pytest
 
 from app.bll.category_service import CategoryService
+from app.bll.transaction_service import TransactionService
 from app.dal.category_repository import CategoryRepository
+from app.dal.transaction_repository import TransactionRepository
 from app.db.connection import connect, init_schema
+from app.models.category import Category, CategoryType
 
 
 @pytest.fixture
@@ -19,3 +22,24 @@ def connection() -> Generator[sqlite3.Connection, None, None]:
 @pytest.fixture
 def category_service(connection: sqlite3.Connection) -> CategoryService:
     return CategoryService(CategoryRepository(connection))
+
+
+@pytest.fixture
+def transaction_service(connection: sqlite3.Connection) -> TransactionService:
+    return TransactionService(
+        TransactionRepository(connection), CategoryRepository(connection)
+    )
+
+
+@pytest.fixture
+def salary(category_service: CategoryService) -> Category:
+    return category_service.add_category(
+        Category(id=None, name="Зарплата", type=CategoryType.INCOME)
+    )
+
+
+@pytest.fixture
+def food(category_service: CategoryService) -> Category:
+    return category_service.add_category(
+        Category(id=None, name="Продукти", type=CategoryType.EXPENSE)
+    )
